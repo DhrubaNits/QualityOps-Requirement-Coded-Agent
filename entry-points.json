@@ -1,0 +1,168 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "$id": "entry-points.json",
+  "entryPoints": [
+    {
+      "filePath": "agent",
+      "type": "agent",
+      "uniqueId": "21f9d3d7-b7f3-4ef8-8d12-61f7e444b238",
+      "input": {
+        "type": "object",
+        "required": [
+          "requirementId"
+        ],
+        "properties": {
+          "requirementId": {
+            "type": "string",
+            "description": "The Azure DevOps work item ID for the requirement to be fetched and analyzed (e.g., '12345'). Provided by the user or UiPath App. Must be a non-empty numeric or alphanumeric identifier."
+          },
+          "submittedBy": {
+            "type": "string",
+            "description": "The name or email of the person or system submitting this analysis request (e.g., 'dhruba@company.com'). Provided by the user or UiPath App. Must not be empty."
+          }
+        },
+        "title": "Inputs"
+      },
+      "output": {
+        "type": "object",
+        "required": [
+          "processingStatus",
+          "requirementTitle",
+          "requirementDescription",
+          "acceptanceCriteria",
+          "qaAnalysisSummary",
+          "requirementQualityAnalysis",
+          "qaLeadNotificationRequired",
+          "adoUpdateStatus"
+        ],
+        "properties": {
+          "processingStatus": {
+            "type": "string",
+            "description": "Summary of the processing outcome. Use 'Requirement fetched, analyzed, and written back to Azure DevOps successfully.' when fetch, analysis, and ADO write-back are successful. Use a descriptive error message when fetch, analysis, or write-back fails."
+          },
+          "requirementTitle": {
+            "type": "string",
+            "description": "The title of the fetched requirement or work item. Extracted directly from Azure DevOps. Empty string if not available."
+          },
+          "requirementDescription": {
+            "type": "string",
+            "description": "The full description of the requirement as returned by Azure DevOps. Empty string if not provided. If empty, humanReviewRequired must be true."
+          },
+          "acceptanceCriteria": {
+            "type": "string",
+            "description": "The acceptance criteria defined for this requirement. Empty string if not provided. If empty, humanReviewRequired must be true and the gap must be included in identifiedGaps and suggestedTestFocus."
+          },
+          "qaAnalysisSummary": {
+            "type": "object",
+            "description": "Structured QA analysis derived from the fetched requirement details.",
+            "required": [
+              "impactedModules",
+              "changeType",
+              "riskLevel",
+              "testingScope",
+              "suggestedTestFocus",
+              "humanReviewRequired",
+              "nextStep"
+            ],
+            "properties": {
+              "impactedModules": {
+                "type": "array",
+                "description": "List of application modules or components impacted by this requirement, inferred from the requirement description, acceptance criteria, and healthcare workflow context.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "changeType": {
+                "type": "string",
+                "description": "Type of change this requirement represents. One of: 'New Feature', 'Enhancement', 'Bug Fix', 'Configuration Change', 'Performance Improvement', 'Security Update', 'Unknown'."
+              },
+              "riskLevel": {
+                "type": "string",
+                "description": "Assessed risk level for QA purposes based on business impact, workflow complexity, and impacted modules. One of: 'High', 'Medium', 'Low'."
+              },
+              "testingScope": {
+                "type": "array",
+                "description": "List of testing types recommended for this requirement, such as Functional Testing, Regression Testing, Integration Testing, UI Testing, End-to-End Testing, UAT, API Testing, or Performance Testing.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "suggestedTestFocus": {
+                "type": "array",
+                "description": "Specific test focus areas or scenarios derived from the requirement. If gaps are found, include gap-related test/design focus notes.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "humanReviewRequired": {
+                "type": "boolean",
+                "description": "Set to true if the requirement has missing, weak, or ambiguous information that requires QA Lead review before test scenario generation. Otherwise false."
+              },
+              "nextStep": {
+                "type": "string",
+                "description": "Recommended next action. Use 'Generate test scenarios' when the requirement is ready. Use 'Notify QA Lead for approval' when review is needed. Use 'Request requirement clarification' when the requirement is not ready."
+              }
+            }
+          },
+          "requirementQualityAnalysis": {
+            "type": "object",
+            "description": "Requirement readiness and gap analysis performed using QA/RAG context such as Definition of Ready, Acceptance Criteria Checklist, QA Test Design Standard, Healthcare Workflow Validation Checklist, and Regression Impact Checklist.",
+            "required": [
+              "readinessStatus",
+              "readinessScore",
+              "identifiedGaps",
+              "ragChecklistUsed",
+              "qaLeadActionRequired",
+              "approvalRecommendation",
+              "qaLeadDecisionStatus"
+            ],
+            "properties": {
+              "readinessStatus": {
+                "type": "string",
+                "description": "Requirement readiness status after QA/RAG gap analysis. One of: 'Ready', 'Needs Review', 'Not Ready'."
+              },
+              "readinessScore": {
+                "type": "number",
+                "description": "Requirement readiness score from 0 to 100. Higher score means the requirement is clearer, more complete, and more testable."
+              },
+              "identifiedGaps": {
+                "type": "array",
+                "description": "List of requirement gaps identified using QA/RAG context. Examples: missing validation rules, unclear error messages, weak acceptance criteria, missing negative scenarios, missing edge cases, missing non-functional requirements, unclear pass/fail conditions.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ragChecklistUsed": {
+                "type": "array",
+                "description": "List of QA/RAG checklist sources used to evaluate requirement quality.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "qaLeadActionRequired": {
+                "type": "boolean",
+                "description": "Set to true when QA Lead approval, rejection, or clarification is required before moving to test scenario generation."
+              },
+              "approvalRecommendation": {
+                "type": "string",
+                "description": "Agent recommendation for QA Lead decision. One of: 'Approve', 'Needs QA Lead Review', 'Reject and request clarification'."
+              },
+              "qaLeadDecisionStatus": {
+                "type": "string",
+                "description": "Current QA Lead decision status. Examples: 'Auto-approved for scenario generation', 'Pending QA Lead Approval', 'Rejected - clarification required'."
+              }
+            }
+          },
+          "qaLeadNotificationRequired": {
+            "type": "boolean",
+            "description": "Set to true when QA Lead must be notified for approval, rejection, or clarification. Set to false when the requirement is ready and can proceed automatically."
+          },
+          "adoUpdateStatus": {
+            "type": "string",
+            "description": "Status of writing the QA requirement analysis back to the same Azure DevOps work item as a comment. Example: 'QA analysis written back to Azure DevOps successfully.'"
+          }
+        }
+      }
+    }
+  ]
+}
